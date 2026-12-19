@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-discoveryserver-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: discoveryserver-app
+  template:
+    metadata:
+      labels:
+        app: discoveryserver-app
+    spec:
+      containers:
+      - name: my-discoveryserver-app
+        image: resortacr.azurecr.io/girish9046b/discoveryserver:#{Build.BuildId}#
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+# service type loadbalancer       
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: discoveryserver-app
+    k8s-app: discoveryserver-app
+  name: discoveryserver-app
+spec:
+  ports:
+  - name: http
+    port: 80
+    protocol: TCP
+    targetPort: 8080
+  type: LoadBalancer
+  selector:
+    app: discoveryserver-app
